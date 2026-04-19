@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Aurora - Admin PRO</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;900&display=swap" rel="stylesheet">
+    <style>
+        body { background: #050505; color: #fff; font-family: 'Orbitron'; padding: 20px; display: flex; justify-content: center; }
+        .card { background: #111; border: 2px solid #ff0000; padding: 25px; border-radius: 15px; width: 100%; max-width: 700px; box-shadow: 0 0 20px rgba(255,0,0,0.3); }
+        
+        .tabs { display: flex; gap: 5px; margin-bottom: 25px; border-bottom: 2px solid #222; padding-bottom: 10px; overflow-x: auto; }
+        .tab-btn { padding: 10px; background: #222; border: none; color: #fff; cursor: pointer; font-family: 'Orbitron'; font-size: 0.6rem; border-radius: 8px; transition: 0.3s; white-space: nowrap; }
+        .tab-btn.active { background: #ff0000; box-shadow: 0 0 10px rgba(255,0,0,0.5); }
+
+        .content-section { display: none; }
+        .content-section.active { display: block; }
+
+        label { display: block; margin-top: 15px; font-size: 0.7rem; color: #aaa; text-transform: uppercase; }
+        input[type="text"], input[type="number"], input[type="file"] { width: 100%; padding: 12px; margin-top: 5px; background: #000; border: 1px solid #333; color: #fff; border-radius: 8px; font-family: 'Orbitron'; box-sizing: border-box; font-size: 0.75rem; }
+        
+        .item-row { display: flex; flex-direction: column; gap: 8px; margin-bottom: 15px; background: #000; padding: 15px; border-radius: 8px; border-left: 4px solid #ff0000; position: relative; }
+        .btn-del { background: #ff0000; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; border: none; color: #fff; font-weight: bold; position: absolute; top: -10px; right: -10px; box-shadow: 0 0 10px rgba(0,0,0,0.5); z-index: 10; }
+        
+        .row-inputs { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .btn-add { background: #25d366 !important; margin-top: 10px !important; width: 100%; padding: 15px; border-radius: 10px; cursor: pointer; border: none; color: #fff; font-family: 'Orbitron'; font-size: 0.8rem; }
+        .save-btn { width: 100%; padding: 18px; background: #ff0000; color: #fff; border: none; border-radius: 10px; cursor: pointer; font-weight: bold; margin-top: 30px; font-family: 'Orbitron'; text-transform: uppercase; }
+
+        .img-preview { width: 40px; height: 40px; border-radius: 5px; border: 1px solid #333; object-fit: contain; background: #111; }
+        .file-custom { flex: 1; font-size: 0.6rem; }
+
+        .btn-search-logo { background: #00d2ff; border: none; color: white; padding: 8px; border-radius: 5px; cursor: pointer; transition: 0.3s; }
+        .btn-search-logo:hover { background: #008cb3; }
+
+        #logo-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-box { background: #111; padding: 20px; border-radius: 15px; border: 1px solid #ff0000; max-width: 500px; text-align: center; }
+        .logo-options { display: flex; gap: 15px; flex-wrap: wrap; justify-content: center; margin-top: 15px; max-height: 300px; overflow-y: auto; padding: 10px; }
+        .logo-options img { width: 70px; height: 70px; border: 2px solid #333; cursor: pointer; border-radius: 8px; transition: 0.2s; background: white; object-fit: contain; }
+        .logo-options img:hover { border-color: #ff0000; transform: scale(1.1); }
+        
+        .google-search-btn { display: block; margin-top: 15px; background: #4285f4; color: white; padding: 10px; border-radius: 5px; text-decoration: none; font-size: 0.6rem; transition: 0.3s; }
+
+        /* Estilos do Gerador de Link Duplo */
+        .btn-gerar-flash { width: 100%; padding: 18px; background: #ff0000; color: #fff; border: none; border-radius: 12px; font-weight: 900; cursor: pointer; text-transform: uppercase; font-family: 'Orbitron'; transition: 0.2s; margin-top: 10px; }
+        .btn-gerar-flash:active { transform: scale(0.98); }
+        .result-box-flash { margin-top: 25px; text-align: left; background: #000; padding: 15px; border-radius: 10px; border: 1px solid #333; display: none; }
+        .label-flash { font-size: 0.7rem; font-weight: bold; margin-bottom: 8px; display: block; }
+        .link-text-flash { font-size: 0.75rem; color: #00d2ff; word-break: break-all; background: #111; padding: 12px; border-radius: 8px; margin-bottom: 10px; border: 1px solid #222; cursor: pointer; }
+        .link-text-flash:hover { border-color: #00d2ff; }
+    </style>
+</head>
+<body>
+    <div id="logo-modal">
+        <div class="modal-box">
+            <h3 style="font-size: 0.8rem; margin-bottom: 5px;">RESULTADOS DA BUSCA:</h3>
+            <p style="font-size: 0.5rem; color: #888; margin-bottom: 15px;">Clique na logo correta</p>
+            <div id="results-area" class="logo-options"></div>
+            <a id="google-link" href="#" target="_blank" class="google-search-btn">🔍 BUSCAR MANUAL NO GOOGLE</a>
+            <button onclick="closeLogoModal()" style="margin-top:20px; background: #333; color: white; border: none; padding: 10px 20px; cursor: pointer; border-radius: 5px; font-family: 'Orbitron'; font-size: 0.6rem;">CANCELAR</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 style="color:#ff0000; text-align:center; margin-bottom:20px; font-size: 1.2rem;">AURORA ADMIN</h2>
+        
+        <div class="tabs">
+            <button class="tab-btn active" onclick="openTab(event, 'design')">🎨 DESIGN</button>
+            <button class="tab-btn" onclick="openTab(event, 'premios')">🎁 ROLETA</button>
+            <button class="tab-btn" onclick="openTab(event, 'canais')">📺 CANAIS TV</button>
+            <button class="tab-btn" onclick="openTab(event, 'config')">⚙️ GERAL</button>
+            <button class="tab-btn" onclick="openTab(event, 'link')">🔗 LINK</button>
+        </div>
+
+        <div id="design" class="content-section active">
+            <label>🖼️ Imagem de Fundo (Background):</label>
+            <input type="file" id="bg-file" accept="image/*" onchange="encodeImage(this, 'bg')">
+            <p id="bg-status" style="font-size:0.6rem; color: #25d366; margin-top:5px; display:none;">✅ Imagem carregada</p>
+        </div>
+
+        <div id="premios" class="content-section">
+            <div id="premios-list"></div>
+            <button class="btn-add" onclick="addItemRow('premios-list', '', 0, '', 'premio')">+ NOVO PRÊMIO</button>
+        </div>
+
+        <div id="canais" class="content-section">
+            <p style="font-size: 0.6rem; color: #aaa; margin-bottom: 10px;">DICA: DIGITE O NOME E USE A LUPA.</p>
+            <div id="canais-list"></div>
+            <button class="btn-add" onclick="addItemRow('canais-list', '', '', '', 'canal')">+ NOVO CANAL</button>
+        </div>
+
+        <div id="config" class="content-section">
+            <label>📞 WhatsApp de Atendimento:</label>
+            <input type="text" id="wa-number" placeholder="5551983443830">
+            <label>📢 Mensagem de Destaque (Aparece no App):</label>
+            <input type="text" id="msg-destaque" placeholder="Ex: Experimente o nosso lazer abaixo">
+        </div>
+
+        <div id="link" class="content-section">
+            <h1 style="text-align: center; font-size: 1rem;">AURORA <span style="color: #ff0000;">GERADOR</span></h1>
+            
+            <button class="btn-gerar-flash" onclick="gerarLinkDuplo()">GERAR NOVOS LINKS</button>
+
+            <div id="resultado-gerador" class="result-box-flash">
+                <span class="label-flash" style="color: #ccc;">🔗 ROLETA GRÁTIS:</span>
+                <div class="link-text-flash" id="linkNormal" onclick="copiarTexto('linkNormal')"></div>
+
+                <span class="label-flash" style="color: #ff0000; margin-top: 15px;">⚡ ROLETA VIP (PIX):</span>
+                <div class="link-text-flash" id="linkVip" onclick="copiarTexto('linkVip')"></div>
+                
+                <p style="font-size: 0.6rem; color: #666; text-align: center; margin-top: 10px;">Clique no link azul para copiar</p>
+            </div>
+        </div>
+
+        <button class="save-btn" onclick="salvarTudo()">SALVAR TUDO 💾</button>
+    </div>
+
+    <script>
+        let base64BG = "";
+        let currentRowForLogo = null;
+
+        function openTab(evt, tabName) {
+            document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            evt.currentTarget.classList.add('active');
+        }
+
+        // LÓGICA DO GERADOR DE LINK DUPLO
+        function gerarLinkDuplo() {
+            const idUnico = Math.random().toString(36).substring(2, 10) + Date.now().toString().slice(-4);
+            const urlBaseNormal = "https://roleta.aurorastreaming.top/"; 
+            const urlBaseVip = "http://roleta2.0.aurorastreaming.top/";
+
+            document.getElementById('linkNormal').innerText = `${urlBaseNormal}/?id=${idUnico}`;
+            document.getElementById('linkVip').innerText = `${urlBaseVip}/?id=${idUnico}`;
+            document.getElementById('resultado-gerador').style.display = 'block';
+        }
+
+        function copiarTexto(id) {
+            const texto = document.getElementById(id).innerText;
+            navigator.clipboard.writeText(texto).then(() => {
+                alert("Copiado!");
+            });
+        }
+
+        // DEMAIS FUNÇÕES DO ADMIN
+        function encodeImage(input, target) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = (e) => { 
+                    if(target === 'bg') {
+                        base64BG = e.target.result;
+                        document.getElementById('bg-status').style.display = 'block';
+                    } else {
+                        const row = input.closest('.item-row');
+                        row.dataset.logo = e.target.result;
+                        row.querySelector('.img-preview').src = e.target.result;
+                    }
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function addItemRow(containerId, val1 = '', val2 = '', val3 = '', type = 'premio') {
+            const container = document.getElementById(containerId);
+            const div = document.createElement('div');
+            div.className = 'item-row';
+            
+            if(type === 'premio') {
+                div.innerHTML = `<div class="row-inputs"><input type="text" placeholder="Nome do Prêmio" class="p-label" value="${val1}" style="flex:2"><input type="number" placeholder="%" class="p-chance" value="${val2}" style="flex:1"></div><button class="btn-del" onclick="this.parentElement.remove()">X</button>`;
+            } else {
+                div.dataset.logo = val3 || "";
+                div.innerHTML = `
+                    <div class="row-inputs">
+                        <img src="${val3 || 'https://via.placeholder.com/50'}" class="img-preview">
+                        <div style="flex:2; display:flex; gap:5px;">
+                            <input type="text" placeholder="Ex: Telecine Action" class="c-name" value="${val1}">
+                            <button title="Buscar Logo" class="btn-search-logo" onclick="buscarLogo(this)">🔍</button>
+                        </div>
+                        <div style="flex:1">
+                            <label style="margin:0; font-size:0.5rem;">FOTO:</label>
+                            <input type="file" class="file-custom" accept="image/*" onchange="encodeImage(this, 'canal')">
+                        </div>
+                        <input type="text" placeholder="URL .m3u8" class="c-url" value="${val2}" style="width:100%">
+                    </div>
+                    <button class="btn-del" onclick="this.parentElement.remove()">X</button>`;
+            }
+            container.appendChild(div);
+        }
+
+        async function buscarLogo(btn) {
+            const row = btn.closest('.item-row');
+            const nomeOriginal = row.querySelector('.c-name').value;
+            if(!nomeOriginal) return alert("Digite o nome do canal!");
+            
+            currentRowForLogo = row;
+            const resultsArea = document.getElementById('results-area');
+            resultsArea.innerHTML = "<p style='font-size:0.6rem;'>Buscando...</p>";
+            document.getElementById('logo-modal').style.display = 'flex';
+            document.getElementById('google-link').href = `https://www.google.com/search?q=logo+${encodeURIComponent(nomeOriginal)}+png+transparent&tbm=isch`;
+
+            const base = nomeOriginal.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+            const slug = base.replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+            const clean = base.replace(/\s+/g, '').replace(/[^a-z0-9]/g, '');
+
+            const urls = [
+                `https://raw.githubusercontent.com/fabiocaxito/central-da-tv/main/logos/${slug}.png`,
+                `https://raw.githubusercontent.com/fabiocaxito/central-da-tv/main/logos/${clean}.png`,
+                `https://raw.githubusercontent.com/LITUATUI/TV-Logos/master/logos/brazil/${encodeURIComponent(nomeOriginal)}.png`,
+                `https://ui-avatars.com/api/?name=${nomeOriginal}&background=ff0000&color=fff&size=128&bold=true`
+            ];
+
+            resultsArea.innerHTML = "";
+            urls.forEach(url => {
+                const img = document.createElement('img');
+                img.src = url;
+                img.onload = () => { if(img.naturalWidth > 2) resultsArea.appendChild(img); };
+                img.onclick = () => selecionarLogo(url);
+                img.onerror = () => img.remove();
+            });
+        }
+
+        function selecionarLogo(url) {
+            const img = new Image();
+            img.crossOrigin = 'Anonymous';
+            img.src = url;
+            img.onload = function() {
+                const canvas = document.createElement('canvas');
+                canvas.width = 150; canvas.height = 150;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, 150, 150);
+                try {
+                    const dataURL = canvas.toDataURL('image/png');
+                    currentRowForLogo.dataset.logo = dataURL;
+                    currentRowForLogo.querySelector('.img-preview').src = dataURL;
+                } catch (e) {
+                    currentRowForLogo.dataset.logo = url;
+                    currentRowForLogo.querySelector('.img-preview').src = url;
+                }
+                closeLogoModal();
+            };
+        }
+
+        function closeLogoModal() { document.getElementById('logo-modal').style.display = 'none'; }
+
+        function carregarDados() {
+            const config = JSON.parse(localStorage.getItem('aurora_config')) || { wa: '', msg: '', premios: [], canais: [], bg: '' };
+            document.getElementById('wa-number').value = config.wa || '';
+            document.getElementById('msg-destaque').value = config.msg || '';
+            base64BG = config.bg || "";
+            if(base64BG) document.getElementById('bg-status').style.display = 'block';
+            if(config.premios) config.premios.forEach(p => addItemRow('premios-list', p.label, p.chance, '', 'premio'));
+            if(config.canais) config.canais.forEach(c => addItemRow('canais-list', c.name, c.url, c.logo, 'canal'));
+        }
+
+        function salvarTudo() {
+            const premios = [];
+            document.querySelectorAll('#premios-list .item-row').forEach(r => {
+                premios.push({ label: r.querySelector('.p-label').value, chance: parseInt(r.querySelector('.p-chance').value) || 0 });
+            });
+            const canais = [];
+            document.querySelectorAll('#canais-list .item-row').forEach(r => {
+                canais.push({ name: r.querySelector('.c-name').value, url: r.querySelector('.c-url').value, logo: r.dataset.logo });
+            });
+            const config = { bg: base64BG, wa: document.getElementById('wa-number').value, msg: document.getElementById('msg-destaque').value, premios, canais };
+            localStorage.setItem('aurora_config', JSON.stringify(config));
+            alert("✅ AURORA ATUALIZADA!");
+        }
+
+        carregarDados();
+    </script>
+</body>
+</html>
